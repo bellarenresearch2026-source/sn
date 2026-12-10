@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Research Study</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Libre+Caslon+Text:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#eef1f2;--card:#fff;--ink:#14161a;--mute:#5b6470;--rule:#d9dee2;--teal:#00539b;--tealbg:#e8eff7;--navy:#012169;--you:#f3f5f7}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h2,h3{font-family:"Libre Caslon Text",Georgia,serif;font-weight:400;line-height:1.1;text-wrap:balance;margin:0 0 .5em}
+button,input,select,textarea{font:inherit}
+.brand{background:var(--navy);color:#fff;padding:14px max(4vw,16px)}
+.brand .row{max-width:720px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px}
+.brand .uni{font-family:"Libre Caslon Text",Georgia,serif;font-size:20px;letter-spacing:.01em}
+.brand .school{font-size:14px;opacity:.9;padding-left:12px;border-left:1px solid rgba(255,255,255,.45)}
+@media (max-width:480px){.brand .school{border-left:0;padding-left:0;flex-basis:100%}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.panel{background:var(--teal);color:#fff;padding:14px max(4vw,16px)}
+.panel .row{max-width:880px;margin:0 auto;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:end}
+.panel label{display:grid;gap:4px;font-size:13px}
+.panel select{min-height:40px;padding:6px 10px;border-radius:6px;border:0;background:#fff;color:#14161a;font-size:15px}
+.panel .tag{font-size:13px;opacity:.9;flex-basis:100%}
+
+.wrap{padding:clamp(20px,4vw,48px) max(4vw,16px)}
+.card{max-width:720px;margin:0 auto;background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:clamp(22px,4vw,40px)}
+.prog{height:6px;background:var(--rule);border-radius:3px;margin-bottom:26px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--teal);width:0;transition:width .3s}
+.card p{margin:0 0 1em;max-width:66ch}
+.card ul{margin:0 0 1em;padding-left:1.2em}
+.consent h3{font-size:19px;margin:1.3em 0 .4em}
+.consent .meta{font-size:15px;color:var(--mute)}
+.foot{display:flex;justify-content:flex-end;margin-top:26px}
+.next{min-height:44px;padding:8px 26px;border:0;border-radius:6px;background:var(--teal);color:#fff;font-weight:600;cursor:pointer}
+.next:disabled{opacity:.35;cursor:not-allowed}
+.next:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.small{font-size:13px;color:var(--mute)}
+.range{border-left:3px solid var(--teal);background:var(--tealbg);padding:10px 14px;border-radius:0 6px 6px 0;margin:0 0 1em}
+
+.call{border:1px solid var(--rule);border-radius:8px;overflow:hidden;margin:6px 0 24px}
+.callhead{padding:10px 16px;background:var(--tealbg);font-size:14px;color:var(--teal);font-weight:600}
+.lines{padding:14px 16px;display:grid;gap:12px;align-content:start}
+.live .lines{min-height:300px}
+.ln{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;animation:up .35s ease-out}
+.ln .who{font-size:13px;font-weight:600;color:var(--teal);padding-top:3px;white-space:nowrap}
+.ln.you .who{color:var(--mute)}
+.ln .txt{padding:9px 13px;border-radius:8px;background:var(--tealbg)}
+.ln.you .txt{background:var(--you)}
+.note{text-align:center;font-style:italic;color:var(--mute);font-size:15px;animation:up .35s ease-out}
+.recap .ln,.recap .note{animation:none}
+.recap .lines{font-size:15px}
+.wait{font-size:13px;color:var(--mute);padding:0 16px 14px}
+.emph{margin:6px 0 0;padding:10px 13px;border-left:3px solid var(--teal);background:var(--you);animation:up .35s ease-out}
+.recap .emph{animation:none}
+@keyframes up{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+.q{margin:0 0 24px}
+.lbl{display:block;font-weight:500;margin-bottom:8px}
+.money{display:flex;align-items:center;gap:8px;max-width:260px}
+.money input,.field input,.field select{flex:1;min-height:44px;padding:8px 12px;border:1px solid var(--rule);border-radius:6px;background:#fff;color:var(--ink);font-size:16px}
+.field{display:grid;gap:6px;max-width:320px}
+textarea{width:100%;min-height:90px;padding:8px 12px;border:1px solid var(--rule);border-radius:6px;font-size:16px}
+.err{color:#b3261e;font-size:14px;min-height:1.2em;margin-top:6px}
+.choices{display:grid;gap:8px;margin-top:8px}
+.choice{display:flex;gap:10px;align-items:center;border:1px solid var(--rule);border-radius:8px;padding:10px 12px;background:#fff;cursor:pointer}
+.choice:has(input:checked){border-color:var(--teal);background:var(--tealbg)}
+.qbox{border:1px solid var(--rule);border-radius:8px;padding:16px 16px 4px;margin:0 0 18px;background:#fafbfc}
+.qbox .q:last-child{margin-bottom:12px}
+.likert{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.likert label{display:grid;justify-items:center;gap:4px;font-size:13px;padding:8px 0;border:1px solid var(--rule);border-radius:6px;cursor:pointer;min-height:44px}
+.likert input{accent-color:var(--teal);width:18px;height:18px}
+.ends{display:flex;justify-content:space-between;gap:12px;font-size:13px;color:var(--mute);margin-top:4px}
+.done{text-align:center;padding:20px 0}
+.done a{display:inline-block;margin-top:10px;min-height:44px;padding:10px 26px;border-radius:6px;background:var(--teal);color:#fff;font-weight:600;text-decoration:none}
+</style>
+<script>
+/* ===== SETTINGS ===== */
+// Web app URL of the Apps Script attached to the study's Google Sheet (data are saved there).
+window.STUDY_ENDPOINT = "https://script.google.com/macros/s/AKfycbzV4sDHpk0YJpqHMWUtEhKKjt2AxqXtupZuPnqPic0zL_ABXLn4J-zFuFFdb_X4BbYtIw/exec";
+
+// Study and version names, saved in every row; this version's data go to a Sheet tab named "pilot2".
+window.STUDY_ID = "silencebyexpectation";
+window.STUDY_VERSION = "pilot4";
+// Silence note in the deliberation condition: "action" adds "while adding up the costs of the order"; "neutral" matches the conflict note.
+window.DELIB_CUE = "action";
+
+// Design: 2 (meaning: conflict vs. deliberation) x 2 (response: silence vs. control), water-bottle order.
+// The participant buys (offer $450, range $400-600). Conflict: the sales manager had the night to review the order and work out its cost.
+// Deliberation: the sales manager has not seen the order and must add up its costs.
+// URL params: ?meaning=conflict|deliberation&resp=silence|control&cue=neutral|action (cue: wording of the deliberation silence note)
+window.PAGE_SETTINGS = {
+  COMPLETION_URL: "https://connect.cloudresearch.com/participant/project/7115C86927/complete",
+  SILENCE_MS: 15000,     // actual pause before the rejection, after reading time
+  IMMEDIATE_MS: 500,     // immediate condition: the rejection appears this long after the offer line (no reading wait)
+  TURN_MS: 600,          // gap between ordinary turns, after reading time
+  CONTROL_MS: 1000,      // control condition: pause before the rejection, after reading time
+  MIN_READ_MS: 2000,     // minimum time each line stays on screen alone
+  MS_PER_WORD: 250       // reading time per word (about 240 words per minute)
+};
+</script>
+</head>
+<body>
+
+<div class="panel" id="panel" hidden aria-label="Researcher controls">
+  <div class="row">
+    <span class="tag">Debug mode: participants never see this strip. Debug rows are saved to a separate tab ending in "-debug". Changing a setting restarts the survey.</span>
+    <label>Meaning<select id="ctx"><option value="conflict">Conflict (had the night to review)</option><option value="deliberation">Deliberation (cost still to add up)</option></select></label>
+    <label>Response<select id="resp"><option value="silence">Silence, then rejection</option><option value="control">Control (1-second pause)</option></select></label>
+    <label>Deliberation note<select id="cue"><option value="action">Action ("while adding up the costs")</option><option value="neutral">Neutral ("pauses")</option></select></label>
+    <label>Speed<select id="spd"><option value="1">Real time</option><option value="4">4×</option></select></label>
+  </div>
+</div>
+
+<header class="brand"><div class="row"><span class="uni">Duke University</span><span class="school">Fuqua School of Business</span></div></header>
+
+<main class="wrap"><div class="card">
+  <div class="prog" aria-hidden="true"><i id="bar"></i></div>
+  <div id="page"></div>
+  <div class="foot"><button class="next" id="next" type="button">Next →</button></div>
+</div></main>
+
+<template id="consent-tpl"><div class="consent">
+  <p class="meta"><strong>Title of Research Study:</strong> Perceptions of judgement and decision-making<br>
+  <strong>Principal Investigator:</strong> Zhiying Ren (zhiying.ren@duke.edu)<br>
+  <strong>Graduate Student Investigator:</strong> Jeong Yoon Song (hannah.song@duke.edu)<br>
+  <strong>Campus IRB Protocol ID#:</strong> 2026-0421</p>
+  <h3>Key Information about this research study</h3>
+  <p>The following is a short summary of this study to help you decide whether to be a part of this study. Information that is more detailed is explained later on in this form.</p>
+  <ul><li>The purpose of this research study is to examine how individuals perceive different judgement and decision-making scenarios. The study will take about 3 minutes to complete.</li>
+  <li>You will be asked to reflect on experiences of interpersonal interactions and reasons for your behavior in those situations. You'll also be asked to provide your demographic information.</li></ul>
+  <h3>Will being in this study help or hurt me in any way?</h3>
+  <p>There are no risks or benefits to you in taking part in this study, but you will actively contribute to management research.</p>
+  <h3>What happens if I do not want to be in this research, or I change my mind later?</h3>
+  <p>Participation in research is voluntary. You can decide to participate or not to participate. You can leave the research at any time for any reason, however you will not be compensated if you end the study early. If you decide to withdraw from this study, any data already collected from you will be destroyed.</p>
+  <h3>How will the researchers protect my information?</h3>
+  <p>Your data will be kept secure and confidential. We will remove any potential identifiers (e.g., IP addresses) before we analyze the data set. The de-identified data may be used for publication in research journals and presentations at scientific conferences. At such time, the data will be presented in aggregate, and individual participants will never be discussed. De-identified data may also be used in future research.</p>
+  <h3>Will I be paid or given anything for taking part in this study?</h3>
+  <p>You will be paid $0.60 only if you receive the Connect redirect code at the end of the study. Some questions that are central to our research are required in order to proceed through the study and receive compensation. All other questions are optional and may be skipped; optional questions will allow you to continue without providing a response.</p>
+  <h3>Who can I talk to?</h3>
+  <p>If you have questions, concerns or complaints regarding your participation in this research study or if you have any questions about your rights as a research subject, you should speak with the Principal Investigator or the Student Investigator listed at the top of this form. If you have questions about your rights as a research subject, contact Duke University's Institutional Review Board at campusirb@duke.edu. If contacting the IRB, please reference protocol ID#2026-0421</p>
+  <p><strong>By continuing with this study, you are consenting to participate.</strong></p>
+</div></template>
+
+<script>
+(function () {
+  "use strict";
+  var ENDPOINT = window.STUDY_ENDPOINT || "";
+  var HAS_ENDPOINT = ENDPOINT.indexOf("http") === 0;
+  var C = {}, SETTINGS_SOURCE = "fallback";
+  var $ = function (id) { return document.getElementById(id); };
+  var params = new URLSearchParams(location.search);
+  var DEBUG = params.get("debug") === "1";
+
+  // ---------- condition assignment (between-subjects, 2 x 2) ----------
+  function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+  var S = {
+    ctx: params.get("meaning") || pick(["conflict", "deliberation"]),  // meaning of the silence (set by the background and opening lines)
+    resp: params.get("resp") || pick(["silence", "control"]),
+    cue: params.get("cue") || window.DELIB_CUE || "action",
+    spd: 1
+  };
+
+  // ---------- data record ----------
+  var D = {};
+  function resetData() {
+    D = {
+      study_id: window.STUDY_ID || "",
+      study_version: window.STUDY_VERSION || "",
+      page_path: location.pathname,
+      settings_source: SETTINGS_SOURCE,
+      session_id: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2)),
+      debug: DEBUG ? 1 : 0,
+      condition_item: "bottle",
+      condition_meaning: S.ctx,                                // "conflict" (cost already worked out) / "deliberation" (cost still to be added up)
+      condition_cue: S.ctx === "deliberation" ? S.cue : "",    // deliberation silence note: "action" / "neutral"
+      role: "buyer",
+      condition_context: "neutral",                            // neutral reply; no statement about knowing the price
+      condition_response: S.resp,                              // "silence" / "control"
+      offer: SC[S.ctx].offer,
+      start_time: new Date().toString(),
+      user_agent: navigator.userAgent,
+      screen_width: window.innerWidth
+    };
+    params.forEach(function (v, k) { if (["meaning", "resp", "cue", "debug"].indexOf(k) < 0) D["url_" + k] = v; });
+  }
+
+  var money = function (n) { return "$" + Number(n).toLocaleString("en-US"); };
+  var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+
+  // ---------- materials: one entry per scenario, written in parallel ----------
+  var SC = {
+    conflict: {      // the cost is already worked out: a pause can only be about the decision
+      offer: 450, who: "Sales manager", them: "the sales manager", noun: "order",
+      liveTitle: "Your call with the supplier", liveHead: "Call with sales manager, Brightline Promotional", recapHead: "Transcript of your call",
+      range: "Orders like this usually cost between $400 and $600.",
+      rpQuestion: "What do you think is the lowest price the sales manager would have been willing to accept for the full order?",
+      gap: function (offer, rp) { return rp - offer; },         // > 0: the counterpart's limit lies beyond the offer (consistent with a rejection)
+      background: [
+        "You work at a small company and have been asked to arrange branded water bottles for a team retreat with 50 employees.",
+        "You have never ordered anything like this before. A quick search tells you only the general price range:",
+        "RANGE",
+        "A colleague recommended a local promotional products supplier. Yesterday, you emailed the supplier's sales manager the details of your order. <strong>The sales manager had the night to review your order and work out its cost.</strong> Today, you call the sales manager.",
+        "On the next page, you will read a transcript of your call with the sales manager. The lines will appear one at a time, at the pace of the conversation. Please read each line as it appears."
+      ],
+      lines: function (o) { return [
+        { who: "them", text: "Thanks for calling Brightline Promotional. I went over the order details you sent yesterday." },
+        { who: "you",  text: "Great. Just to confirm, it's 50 water bottles with our logo, delivered in three weeks." },
+        { who: "them", text: "That's right. From your email, they're stainless steel bottles in navy blue, with your logo printed in white on one side?" },
+        { who: "you",  text: "Yes. Stainless steel, navy blue, with our logo in white on one side." },
+        { who: "them", text: "Got it. And they're 20-ounce bottles with a screw-top lid?" },
+        { who: "you",  text: "Yes, 20 ounces with a screw-top lid." },
+        { who: "them", text: "Okay. What's the amount you're thinking for the full order?" },
+        { who: "you",  text: "What about " + o + " for the full order?" },
+        { who: "them", text: "No, I cannot do " + o + ".", key: true } ]; },
+      note: function () { return "The sales manager pauses for 15 seconds."; }
+    },
+    deliberation: {  // the cost still has to be worked out: a pause can be spent adding it up
+      offer: 450, who: "Sales manager", them: "the sales manager", noun: "order",
+      liveTitle: "Your call with the supplier", liveHead: "Call with sales manager, Brightline Promotional", recapHead: "Transcript of your call",
+      range: "Orders like this usually cost between $400 and $600.",
+      rpQuestion: "What do you think is the lowest price the sales manager would have been willing to accept for the full order?",
+      gap: function (offer, rp) { return rp - offer; },         // > 0: the counterpart's limit lies beyond the offer (consistent with a rejection)
+      background: [
+        "You work at a small company and have been asked to arrange branded water bottles for a team retreat with 50 employees.",
+        "You have never ordered anything like this before. A quick search tells you only the general price range:",
+        "RANGE",
+        "A colleague recommended a local promotional products supplier. You call the supplier's sales manager. <strong>The sales manager has not seen your order yet. To price a custom order like this, it will take them a while to add up the cost of the bottles, the logo printing, and the delivery.</strong>",
+        "On the next page, you will read a transcript of your call with the sales manager. The lines will appear one at a time, at the pace of the conversation. Please read each line as it appears."
+      ],
+      lines: function (o) { return [
+        { who: "them", text: "Thanks for calling Brightline Promotional. How can I help?" },
+        { who: "you",  text: "Hi, I'm organizing a team retreat for our company. I need 50 water bottles with our logo, delivered in three weeks." },
+        { who: "them", text: "Sure. What kind of bottles are you looking for, and in what color?" },
+        { who: "you",  text: "Stainless steel, navy blue, with our logo printed in white on one side." },
+        { who: "them", text: "Got it. And what size and type of lid would you like?" },
+        { who: "you",  text: "20 ounces, with a screw-top lid." },
+        { who: "them", text: "Okay. What's the amount you're thinking for the full order?" },
+        { who: "you",  text: "What about " + o + " for the full order?" },
+        { who: "them", text: "No, I cannot do " + o + ".", key: true } ]; },
+      note: function () { return S.cue === "action" ? "The sales manager pauses for 15 seconds while adding up the costs of the order."
+                                                    : "The sales manager pauses for 15 seconds."; }
+    }
+  };
+  function sc() { return SC[S.ctx]; }
+  function cap(t) { return t.charAt(0).toUpperCase() + t.slice(1); }
+
+  function lines() { return sc().lines(money(sc().offer)); }
+  function lineHTML(l) {
+    return '<div class="ln ' + (l.who === "you" ? "you" : "mgr") + '"><span class="who">' + (l.who === "you" ? "You" : sc().who) +
+      '</span><span class="txt">' + boldPart(l.text, l.bold) + "</span></div>";
+  }
+  function boldPart(t, b) {                         // bold the manipulation phrase b inside t (both escaped)
+    var i = b ? t.indexOf(b) : -1;
+    return i < 0 ? esc(t) : esc(t.slice(0, i)) + "<strong>" + esc(b) + "</strong>" + esc(t.slice(i + b.length));
+  }
+  function noteHTML() { return '<div class="note">[' + esc(sc().note()) + "]</div>"; }
+  function emphasisHTML() {
+    var t = S.resp === "silence" ? "You notice that " + sc().them + " paused for a long while before saying no."
+          : S.resp === "immediate" ? "You notice that " + sc().them + " said no immediately after you proposed " + money(sc().offer) + "."
+          : "";
+    return t ? '<p class="emph">' + esc(t) + "</p>" : "";
+  }
+  function recap() {
+    return '<div class="call recap"><div class="callhead">' + sc().recapHead + '</div><div class="lines">' +
+      lines().map(function (l) { return (l.key && S.resp === "silence" ? noteHTML() : "") + lineHTML(l); }).join("") + emphasisHTML() +
+      "</div></div>";
+  }
+  function rangeBox() { return '<p class="range">' + sc().range + "</p>"; }
+  function num(id) { return parseFloat(($(id).value || "").replace(/[,$\s]/g, "")); }
+
+  // follow-up items: [id, text, low anchor, high anchor]; 1 = Not at all, 7 = Very much
+  // conf1-3: inferred internal conflict (being torn about yes or no; conf1-2 adapted from Srivastava & Oza, 2006)
+  // delib1-3: inferred deliberation (working out the cost)
+  function ITEMS() { var o = sc().them, P = "During the conversation, "; return [
+    ["conf1", P + "to what extent was " + o + " torn between accepting and rejecting your price?"],
+    ["conf2", P + "how conflicted did " + o + " feel about whether to say yes or no to your price?"],
+    ["conf3", P + "to what extent did " + o + " go back and forth about whether to accept your price?"],
+    ["delib1", P + "to what extent was " + o + " working out how much the order would cost?"],
+    ["delib2", P + "to what extent was " + o + " adding up the different costs of the order?"],
+    ["delib3", P + "to what extent was " + o + " calculating a price for the order before responding?"]
+  ].map(function (it) { return it.concat(["Not at all", "Very much"]); }); }
+  var itemOrder = [];
+  function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function likert(it) {
+    var id = it[0], t = it[1];
+    var opts = [1, 2, 3, 4, 5, 6, 7].map(function (n) { return '<label><input type="radio" name="' + id + '" value="' + n + '">' + n + "</label>"; }).join("");
+    return '<div class="q" id="q_' + id + '"><span class="lbl">' + t + '</span><div class="likert" role="radiogroup" aria-label="' + esc(t) + '">' + opts +
+      '</div><div class="ends"><span>' + (it[2] || "Strongly disagree") + "</span><span>" + (it[3] || "Strongly agree") + "</span></div></div>";
+  }
+
+  // ---------- pages ----------
+  var pages = [
+    { name: "consent", render: function () { return document.getElementById("consent-tpl").innerHTML; } },
+    { name: "instructions", render: function () {
+      return "<h2>Instructions</h2><p>In this study, you are going to read about a hypothetical negotiation scenario and then answer some questions about it.</p>" +
+        "<p>Please proceed to the next page if you are ready to start the study.</p>"; } },
+    { name: "background", render: function () {
+      return "<h2>Background</h2>" + sc().background.map(function (t) { return t === "RANGE" ? rangeBox() : "<p>" + t + "</p>"; }).join(""); } },
+    { name: "transcript", lock: true, render: function () {
+      return "<h2>" + sc().liveTitle + '</h2><div class="call live"><div class="callhead">' + sc().liveHead + "</div>" +
+        '<div class="lines" id="lines" aria-live="polite"></div><div class="wait" id="wait">The conversation is in progress…</div></div>'; },
+      mount: playCall },
+    { name: "estimate", render: function () {
+      return recap() + "<h2>Your estimate</h2>" + rangeBox() +
+        '<div class="q"><label class="lbl" for="dv">' + sc().rpQuestion + "</label>" +
+        '<div class="money"><span>$</span><input id="dv" inputmode="decimal" autocomplete="off" aria-describedby="err"></div><div class="err" id="err"></div></div>'; },
+      check: function () {
+        var v = num("dv");
+        if (!(v >= 0)) { $("err").textContent = "Please enter a numeric value."; return false; }
+        D.dv_rp = v;                                    // estimated reservation price of the counterpart
+        D.rp_gap = sc().gap(sc().offer, v);             // > 0: limit beyond the offer, consistent with the rejection
+        return true; } },
+    { name: "items", render: function () {
+      itemOrder = ITEMS();                              // fixed order: conf1-3 in one box, then delib1-3 in a second box
+      D.item_order = itemOrder.map(function (i) { return i[0]; }).join("|");
+      return recap() + "<h2>About the sales manager</h2><p>Please answer the following questions about the sales manager.</p>" +
+        '<div class="qbox">' + itemOrder.slice(0, 3).map(likert).join("") + "</div>" +
+        '<div class="qbox">' + itemOrder.slice(3).map(likert).join("") + "</div>" +
+        '<div class="err" id="err"></div>'; },
+      check: function () {
+        var missing = null;
+        itemOrder.forEach(function (it) {
+          var r = document.querySelector('input[name="' + it[0] + '"]:checked');
+          D[it[0]] = r ? +r.value : "";
+          if (!r && !missing) missing = it[0];
+        });
+        if (missing) { $("err").textContent = "Please answer every question on this page."; $("q_" + missing).scrollIntoView({ behavior: "smooth", block: "center" }); return false; }
+        return true; } },
+    { name: "interpretation", render: function () {
+      var opts = [["conflict", "Torn about whether to accept or reject your price"],
+                  ["deliberation", "Working out how much the order would cost"],
+                  ["neither", "Neither of these"]];
+      return recap() + "<h2>One more question</h2>" +
+        '<div class="q" id="q_interp"><span class="lbl">During the conversation, before responding to your price, the sales manager was mainly&hellip;</span>' +
+        '<div class="choices" role="radiogroup">' + opts.map(function (o) {
+          return '<label class="choice"><input type="radio" name="interp" value="' + o[0] + '"> ' + o[1] + "</label>"; }).join("") +
+        '</div><div class="err" id="err"></div></div>'; },
+      check: function () {
+        var r = document.querySelector('input[name="interp"]:checked');
+        if (!r) { $("err").textContent = "Please choose one answer."; return false; }
+        D.interp_choice = r.value; return true; } },
+    { name: "demographics", render: function () {
+      return "<h2>About you</h2><p class=\"small\">The questions about age, gender and comments are optional.</p>" +
+        '<div class="q field"><label class="lbl" for="age">What is your age?</label><input id="age" inputmode="numeric" autocomplete="off"></div>' +
+        '<div class="q field"><label class="lbl" for="gender">What is your gender?</label><select id="gender"><option value=""></option><option>Woman</option><option>Man</option><option>Non-binary</option><option>Prefer to self-describe</option><option>Prefer not to say</option></select>' +
+        '<div id="selfwrap" hidden><label class="lbl" for="gender_self" style="margin-top:8px">Please describe your gender:</label><input id="gender_self" autocomplete="off"></div></div>' +
+        '<div class="q"><label class="lbl" for="comments">Do you have any comments about this study?</label><textarea id="comments"></textarea></div>' +
+        '<div class="q field"><label class="lbl" for="connect_id">Please enter your Connect ID. <span class="small">(required)</span></label><input id="connect_id" autocomplete="off" spellcheck="false"><div class="err" id="err"></div></div>'; },
+      mount: function () {
+        $("gender").addEventListener("change", function () {
+          var self = this.value === "Prefer to self-describe";
+          $("selfwrap").hidden = !self;
+          if (self) $("gender_self").focus();
+        });
+      },
+      check: function () {
+        D.age = $("age").value.trim(); D.gender = $("gender").value;
+        D.gender_self_describe = D.gender === "Prefer to self-describe" ? $("gender_self").value.trim() : "";
+        D.comments = $("comments").value.trim();
+        var cid = $("connect_id").value.trim();
+        if (!cid) { $("err").textContent = "Please enter your Connect ID to receive credit."; $("connect_id").focus(); return false; }
+        D.connect_id = cid; return true; } },
+    { name: "end", last: true, render: function () {
+      return '<div class="done"><h2>Thank you for participating</h2><p id="status">Saving your responses…</p><div id="go"></div></div>'; },
+      mount: finish }
+  ];
+
+  // ---------- engine ----------
+  var page = 0, timers = [], pageStart = 0;
+  function clearTimers() { timers.forEach(clearTimeout); timers = []; }
+  function show() {
+    clearTimers();
+    var p = pages[page];
+    $("page").innerHTML = p.render();
+    $("bar").style.width = (page / (pages.length - 1) * 100) + "%";
+    $("next").style.visibility = p.last ? "hidden" : "visible";
+    $("next").disabled = !!p.lock;
+    pageStart = performance.now();
+    if (p.mount) p.mount();
+  }
+  $("next").addEventListener("click", function () {
+    var p = pages[page];
+    if (p.check && !p.check()) return;
+    D["time_" + p.name + "_ms"] = Math.round(performance.now() - pageStart);
+    if (page < pages.length - 1) { page++; show(); window.scrollTo(0, 0); }
+  });
+
+  // track whether the participant left the tab while the transcript was playing
+  var hiddenAt = null, onTranscript = false;
+  document.addEventListener("visibilitychange", function () {
+    if (!onTranscript) return;
+    if (document.hidden) { hiddenAt = performance.now(); D.transcript_tab_hidden = 1; }
+    else if (hiddenAt !== null) { D.transcript_hidden_ms = (D.transcript_hidden_ms || 0) + Math.round(performance.now() - hiddenAt); hiddenAt = null; }
+  });
+
+  function readMs(t) { return Math.max(C.MIN_READ_MS, t.split(/\s+/).length * C.MS_PER_WORD); }
+  function playCall() {
+    var k = S.spd, ls = lines(), box = $("lines"), t = 600;
+    onTranscript = true; D.transcript_tab_hidden = 0; D.transcript_hidden_ms = 0;
+    ls.forEach(function (l, i) {
+      if (i > 0) {
+        if (l.key && S.resp === "immediate") {
+          t += C.IMMEDIATE_MS;                                    // no reading wait: the "no" follows the offer at once
+        } else {
+          t += readMs(ls[i - 1].text);
+          if (l.key && S.resp === "silence") {
+            timers.push(setTimeout(function () { box.insertAdjacentHTML("beforeend", noteHTML()); }, t / k));
+            t += C.SILENCE_MS;
+          } else if (l.key && S.resp === "control") {
+            t += C.CONTROL_MS;                                    // control: a short, ordinary pause before the rejection
+          } else t += C.TURN_MS;                                  // ordinary turns
+        }
+      }
+      var at = t;
+      timers.push(setTimeout(function () {
+        box.insertAdjacentHTML("beforeend", lineHTML(l));
+        if (l.key) {
+          D.response_latency_ms = S.resp === "silence" ? C.SILENCE_MS : S.resp === "immediate" ? C.IMMEDIATE_MS : C.CONTROL_MS;
+          D.latency_basis = S.resp === "immediate" ? "after offer appeared" : "after reading time";
+          D.transcript_duration_ms = at;
+          D.playback_speed = k;
+          onTranscript = false;
+          var em = emphasisHTML();
+          if (em) timers.push(setTimeout(function () { box.insertAdjacentHTML("beforeend", em); }, 900 / k));
+          $("wait").textContent = "The conversation has ended. Click Next to continue.";
+          timers.push(setTimeout(function () { $("next").disabled = false; }, 2500 / k));
+        }
+      }, at / k));
+    });
+  }
+
+  function finish() {
+    D.end_time = new Date().toString();
+    var url = String(C.COMPLETION_URL || "");
+    var done = function (msg) {
+      $("status").textContent = msg;
+      if (url.indexOf("http") === 0) {
+        $("go").innerHTML = '<a href="' + esc(url) + '">Return to Connect to receive credit</a>';
+        if (!DEBUG) timers.push(setTimeout(function () { location.href = url; }, 2500));
+      }
+      if (DEBUG) $("go").insertAdjacentHTML("beforeend", '<pre style="text-align:left;white-space:pre-wrap;font-size:13px">' + esc(JSON.stringify(D, null, 2)) + "</pre>");
+    };
+    if (!HAS_ENDPOINT) { done("Your responses were recorded. (No data endpoint is set in config.js.)"); return; }
+    // text/plain + no-cors: a simple request that Apps Script accepts from any browser,
+    // with no Google sign-in involved (avoids the multiple-account problem).
+    var attempt = 0;
+    var send = function () {
+      attempt++;
+      fetch(ENDPOINT, { method: "POST", mode: "no-cors", keepalive: true, headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(D) })
+        .then(function () { done("Your responses have been saved."); })
+        .catch(function () {
+          if (attempt < 3) setTimeout(send, 1500);
+          else done("There was a problem saving your responses. Please use the button below to return to Connect, and contact the researchers if you are not credited.");
+        });
+    };
+    send();
+  }
+
+  // ---------- debug strip ----------
+  function restart() { page = 0; resetData(); show(); }
+
+  // ---------- start: settings come from this page ----------
+  function applySettings() {
+    var P = window.PAGE_SETTINGS || {};
+    Object.keys(P).forEach(function (k) { C[k] = P[k]; });
+    ["SILENCE_MS", "IMMEDIATE_MS", "TURN_MS", "CONTROL_MS", "MIN_READ_MS", "MS_PER_WORD"].forEach(function (k) { C[k] = Number(C[k]); });
+  }
+  function start() {
+    if (DEBUG) {
+      $("panel").hidden = false;
+      $("ctx").value = S.ctx; $("resp").value = S.resp; $("cue").value = S.cue;
+      ["ctx", "resp", "cue", "spd"].forEach(function (id) {
+        $(id).addEventListener("change", function (e) { S[id] = id === "spd" ? +e.target.value : e.target.value; restart(); });
+      });
+    }
+    resetData();
+    show();
+  }
+  SETTINGS_SOURCE = "page";
+  applySettings();
+  start();
+})();
+</script>
+</body>
+</html>
