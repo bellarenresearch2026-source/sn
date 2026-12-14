@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Study</title>
+<meta name="robots" content="noindex">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f4f5f7; color: #1d1d1f; font: 17px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  header { background: #012169; color: #fff; text-align: center; padding: 18px 16px; }
+  header .t1 { font-size: 22px; font-weight: 700; letter-spacing: .02em; }
+  header .t2 { font-size: 15px; letter-spacing: .02em; opacity: .9; }
+  main { max-width: 760px; margin: 0 auto; background: #fff; min-height: calc(100vh - 80px); padding: 32px clamp(16px, 5vw, 48px) 48px; }
+  h2 { font-size: 22px; margin: 0 0 16px; }
+  h3 { font-size: 17px; margin: 22px 0 4px; }
+  p { margin: 0 0 12px; }
+  .page { display: none; }
+  .page.on { display: block; }
+  .nav { display: flex; justify-content: flex-end; margin-top: 32px; }
+  button.next { font-family: inherit; font-size: 16px; font-weight: 600; min-height: 46px; padding: 0 28px; border: 0; border-radius: 4px; background: #012169; color: #fff; cursor: pointer; }
+  button.next:disabled { opacity: .5; cursor: default; }
+  a.next-link { display: inline-flex; align-items: center; min-height: 46px; padding: 0 28px; border-radius: 4px; background: #012169; color: #fff; font-weight: 600; text-decoration: none; }
+  a.next-link[hidden] { display: none; }
+  button.next[hidden] { display: none; }
+  button.next:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid #4a90e2; outline-offset: 2px; }
+  .err { color: #b00020; font-size: 15px; margin-top: 12px; display: none; }
+  .err.on { display: block; }
+
+  /* iMessage-style transcript: YOU on the right in green, vendor on the left in gray */
+  .chat { display: flex; flex-direction: column; gap: 10px; }
+  .msg { display: flex; flex-direction: column; max-width: 78%; }
+  .msg.you { align-self: flex-end; align-items: flex-end; }
+  .msg.them { align-self: flex-start; align-items: flex-start; }
+  .msg .who { font-size: 12px; color: #6e6e73; margin: 0 10px 3px; }
+  .bub { padding: 9px 14px; border-radius: 18px; font-size: 16px; line-height: 1.4; }
+  .you .bub { background: #34c759; color: #fff; border-bottom-right-radius: 5px; }
+  .them .bub { background: #e9e9eb; color: #1d1d1f; border-bottom-left-radius: 5px; }
+  .msg.fade { animation: fade .35s ease-out both; }
+  @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  .typing { display: inline-flex; gap: 4px; padding: 13px 14px; }
+  .typing i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; opacity: .35; animation: blink 1.2s infinite; }
+  .typing i:nth-child(2) { animation-delay: .2s; } .typing i:nth-child(3) { animation-delay: .4s; }
+  @keyframes blink { 50% { opacity: .9; } }
+  .static-copy { padding-bottom: 8px; }
+
+  .block { margin-top: 32px; padding-top: 24px; border-top: 1px solid #e3e5e8; }
+  .remind { font-weight: 700; }
+  .scale { width: 100%; border-collapse: collapse; margin-top: 8px; table-layout: fixed; }
+  .scale th { font-size: 13px; font-weight: 500; color: #555; padding: 6px 2px; text-align: center; vertical-align: bottom; }
+  .scale th.item, .scale td.item { width: 40%; text-align: left; }
+  .scale td { padding: 10px 2px; text-align: center; border-top: 1px solid #eef0f2; }
+  .scale td.item { font-size: 16px; padding-right: 12px; }
+  .scale input { width: 22px; height: 22px; cursor: pointer; }
+  .scale tr.missing td { background: #fff4f4; }
+  .choices label { display: block; padding: 6px 0; cursor: pointer; }
+  .choices input { width: 20px; height: 20px; margin-right: 10px; vertical-align: -4px; }
+  input[type=number], textarea { font: inherit; font-size: 16px; width: 100%; max-width: 420px; padding: 10px; border: 1px solid #c8ccd1; border-radius: 4px; }
+  textarea { max-width: 100%; min-height: 110px; }
+  .field { margin-bottom: 22px; }
+  .field > .q { display: block; font-weight: 600; margin-bottom: 6px; }
+
+  .legend { display: none; font-size: 14px; color: #555; }
+  @media (max-width: 600px) {
+    .legend { display: block; }
+    .scale thead { display: none; }
+    .scale, .scale tbody, .scale tr { display: block; width: 100%; }
+    .scale tr { padding: 12px 0; border-top: 1px solid #eef0f2; }
+    .scale td { border: 0; padding: 2px 0; }
+    .scale td.item { display: block; width: 100%; padding-bottom: 8px; }
+    .scale td.opt { display: inline-block; width: 14.28%; font-size: 12px; color: #555; }
+    .scale td.opt::after { content: attr(data-l); display: block; }
+  }
+  @media (max-width: 600px) { .msg { max-width: 88%; } }
+  @media (prefers-reduced-motion: reduce) { .msg.fade, .typing i { animation: none; } }
+  .preview-bar { position: sticky; top: 0; z-index: 5; background: #fff8d6; border-bottom: 1px solid #e8d77a; padding: 10px 16px; font-size: 14px; display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; justify-content: center; }
+  .preview-bar a { color: #012169; padding: 4px 10px; border-radius: 999px; border: 1px solid #c9c2a0; text-decoration: none; background: #fff; }
+  .preview-bar a[aria-current] { background: #012169; color: #fff; border-color: #012169; }
+</style>
+</head>
+<body>
+<header><div class="t1">DUKE</div><div class="t2">Fuqua School of Business</div></header>
+<main>
+
+<!-- 1. Consent -->
+<section class="page on" id="p-consent">
+  <h2>Consent Form</h2>
+  <h3>Purpose and procedures</h3>
+  <p>We would like to invite you to participate in a study which explores behavior and perception during interpersonal interactions. The task given in this study is not difficult, challenging or tiring. In this online study, you will participate in a task and give us your opinions on the task.</p>
+  <h3>Procedure</h3>
+  <p>You will read a scenario and then answer some questions. In total, the study will take approximately 3 minutes.</p>
+  <h3>Compensation for participation</h3>
+  <p>You will be compensated $0.60 for your time.</p>
+  <h3>Potential risks</h3>
+  <p>This procedure has no known risks greater than those of ordinary daily life.</p>
+  <h3>Potential benefits</h3>
+  <p>This study explores an area that has not been previously examined by prior management and psychology research. It has the potential to provide new data to the existing literature and serve as the basis for future research.</p>
+  <h3>Confidentiality</h3>
+  <p>All data collected will remain completely anonymous. No identifying information will be recorded or shared. Any information obtained in this study will remain strictly confidential and will be used for research purposes only.</p>
+  <h3>Participation and withdrawal</h3>
+  <p>Your participation is totally voluntary. This means that you may withdraw from the study at any time you wish to do so without any negative consequence.</p>
+  <h3>Questions and concerns</h3>
+  <p>Please direct your questions to Bella Ren at <span id="contact"></span></p>
+  <h3>Declaration</h3>
+  <p>I fully understand the contents of this consent form and agree to participate in this study. I also agree not to disclose the details of the study to other parties.</p>
+  <div class="nav"><button class="next" data-go="p-overview">NEXT &gt;&gt;</button></div>
+</section>
+
+<!-- 2. Overview -->
+<section class="page" id="p-overview">
+  <h2>Overview</h2>
+  <p>Please read the following instructions carefully.</p>
+  <p>On the following pages, you will read about a negotiation scenario and answer some questions about it.</p>
+  <div class="nav"><button class="next" data-go="p-scenario">NEXT &gt;&gt;</button></div>
+</section>
+
+<!-- 3. Scenario -->
+<section class="page" id="p-scenario">
+  <h2>Negotiation instructions</h2>
+  <p>You are the procurement manager at a mid-sized consumer goods company. Your company needs a new supplier of packaging materials for its main product line. After evaluating several vendors, you have identified one supplier you would like to work with. Based on your company’s budget and the prices of recent contracts, you think you can agree to an annual contract value between $700,000 and $850,000.</p>
+  <div class="field block">
+    <div class="q">Comprehension check: Based on the scenario, what range of annual contract values do you think you can agree to?</div>
+    <div class="choices">
+      <label><input type="radio" name="comp_range" value="500-650">$500,000 to $650,000</label>
+      <label><input type="radio" name="comp_range" value="700-850">$700,000 to $850,000</label>
+      <label><input type="radio" name="comp_range" value="800-950">$800,000 to $950,000</label>
+      <label><input type="radio" name="comp_range" value="900-1050">$900,000 to $1,050,000</label>
+    </div>
+  </div>
+  <p class="err" id="s-err">Please answer the question before continuing.</p>
+  <div class="nav"><button class="next" id="s-next">NEXT &gt;&gt;</button></div>
+</section>
+
+<!-- 4b. Expected number of offers (before the transcript) -->
+<section class="page" id="p-expect">
+  <h2>Before you read the transcript</h2>
+  <p>In this negotiation, you (the procurement manager) and the vendor will take turns proposing an annual contract price until you reach an agreement. Each price that either of you proposes counts as one offer.</p>
+  <div class="field">
+    <label class="q" for="exp-offers">In total, how many offers do you expect you and the vendor to exchange before reaching an agreement?</label>
+    <input type="number" id="exp-offers" min="1" max="100" step="1" inputmode="numeric" placeholder="Enter a number">
+  </div>
+  <p class="err" id="e-err">Please enter a whole number of 1 or more.</p>
+  <div class="nav"><button class="next" id="e-next">NEXT &gt;&gt;</button></div>
+</section>
+
+<!-- 4c. Instructions right before the transcript -->
+<section class="page" id="p-pre">
+  <h2>Instructions</h2>
+  <p>On the next page, you will see the transcript of the negotiation between the procurement manager and the vendor unfold, one message at a time. The NEXT button will appear once the whole conversation has been shown.</p>
+  <p>Please read it carefully and take the perspective of the procurement manager. We will ask you some questions after you have read it.</p>
+  <div class="nav"><button class="next" data-go="p-transcript">NEXT &gt;&gt;</button></div>
+</section>
+
+<!-- 5. Transcript (unfolds line by line; Next appears at the end) -->
+<section class="page" id="p-transcript">
+  <div id="live" class="chat" aria-live="polite"></div>
+  <div class="nav"><button class="next" id="t-next" data-go="p-recall" hidden>NEXT &gt;&gt;</button></div>
+</section>
+
+<!-- 5b. Number of offers exchanged (own page, no transcript) -->
+<section class="page" id="p-recall">
+  <div class="chat static-copy"></div>
+  <div class="block">
+    <p class="remind">Remember, you are the Procurement Manager.</p>
+    <div class="field">
+      <label class="q" for="recall-offers">In total, how many offers did you and the vendor exchange?</label>
+      <input type="number" id="recall-offers" min="1" max="100" step="1" inputmode="numeric" placeholder="Enter a number">
+    </div>
+  </div>
+  <p class="err" id="r-err">Please enter a whole number of 1 or more.</p>
+  <div class="nav"><button class="next" id="r-next">NEXT &gt;&gt;</button></div>
+</section>
+
+<!-- 6. Questions (transcript shown again on top, as in the original) -->
+<section class="page" id="p-questions">
+  <div id="static" class="chat static-copy"></div>
+  <div id="qblocks"></div>
+  <p class="err" id="q-err">Please answer every question before continuing.</p>
+  <div class="nav"><button class="next" id="q-next">NEXT &gt;&gt;</button></div>
+</section>
+
+<!-- 6c. Length vs. expectation -->
+<section class="page" id="p-length">
+  <div class="chat static-copy"></div>
+  <div id="lblock"></div>
+  <p class="err" id="l-err">Please answer the question before continuing.</p>
+  <div class="nav"><button class="next" id="l-next">NEXT &gt;&gt;</button></div>
+</section>
+
+<!-- 7. Exit questions -->
+<section class="page" id="p-exit">
+  <h2>Exit Questions</h2>
+  <div class="field" id="cid-field">
+    <label class="q" for="cid">Please enter your CloudResearch Connect ID (required):</label>
+    <input type="text" id="cid" autocomplete="off" spellcheck="false">
+  </div>
+  <div class="field">
+    <div class="q">What gender do you identify as?</div>
+    <div class="choices">
+      <label><input type="radio" name="gender" value="Woman">Woman</label>
+      <label><input type="radio" name="gender" value="Man">Man</label>
+      <label><input type="radio" name="gender" value="Non-binary">Non-binary</label>
+      <label><input type="radio" name="gender" value="Not listed">Not listed</label>
+    </div>
+  </div>
+  <div class="field">
+    <label class="q" for="age">Please enter your age:</label>
+    <input type="number" id="age" min="18" max="120" inputmode="numeric">
+  </div>
+  <div class="field">
+    <label class="q" for="comments">Please add any additional comments below:</label>
+    <textarea id="comments"></textarea>
+  </div>
+  <p class="err" id="x-err"></p>
+  <div class="nav"><button class="next" id="submit">SUBMIT</button></div>
+</section>
+
+<!-- 8. Done -->
+<section class="page" id="p-done">
+  <h2>Thank you!</h2>
+  <p>Your response has been recorded.</p>
+  <p id="done-link" hidden>You will be returned to CloudResearch Connect in a few seconds. If nothing happens, click the button below.</p>
+  <p><a id="done-a" class="next-link" href="#" hidden>Complete the study &gt;&gt;</a></p>
+</section>
+
+</main>
+
+<script>
+/* ===================== SETTINGS: edit these ===================== */
+// Your Apps Script web app link (Deploy > Manage deployments), ending in /exec
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwHBzkDWr0rlNpiVG1CJkNqgD7MJxqO__lzZINDbjpCJGF-wvPmNrJA1EHvDPIDmJ2hnw/exec';
+const CONTACT_EMAIL = 'zhiying.ren@duke.edu';
+const COMPLETION_URL = 'https://connect.cloudresearch.com/participant/project/39CC5A63A6/complete';
+const STUDY = 'corr_8offers';   // saved with every response, to tell this study apart from the pilots
+const PREVIEW = false;          // true = clickable preview: nothing is saved
+/* ================================================================ */
+</script>
+<script>
+{
+  const LINE_MS = 2750;  // time between transcript lines (matches the original survey's pacing)
+
+  // Everyone sees the same 8-offer transcript (no conditions, no power note).
+  const OFFERS_EXCHANGED = 8;
+  const LINES = [
+    ['you', 'Hi.'],
+    ['them', 'Hello. I want to talk more about the packaging contract.'],
+    ['you', 'Do you have any other questions about our needs?'],
+    ['them', 'No, I’ve learned what I need to know about it and I would like to talk about the price.'],
+    ['you', 'How about $700,000 a year?'],
+    ['them', 'That’s too low for me. Could you do $880,000?'],
+    ['you', 'Well, how about $730,000?'],
+    ['them', 'That’s still too low for me. How about $850,000?'],
+    ['you', 'I can’t do that, but I can do $750,000.'],
+    ['them', 'Alright, I will make another concession: $820,000.'],
+    ['you', 'How about $770,000?'],
+    ['them', 'I can’t do that. How about $790,000?'],
+    ['you', 'Ok, I can accept $790,000.'],
+    ['them', 'Deal.']
+  ];
+
+  const SCALE = ['1 = Not at all', '2', '3', '4 = Moderately', '5', '6', '7 = Perfectly'];
+  // Page with the transcript: process satisfaction (first 4) and relationship satisfaction (last 4)
+  const SAT_ITEMS = [
+    ['proc_listened', 'Do you feel the vendor listened to your concerns?'],
+    ['proc_considered', 'Did the vendor consider your wishes, opinions, or needs?'],
+    ['proc_ease_terms', 'How satisfied are you with the ease of determining the contract price?'],
+    ['proc_fair', 'Would you characterize the process as fair?'],
+    ['rel_foundation', 'Did your exchange with the vendor build a good foundation for a future relationship with them?'],
+    ['rel_impression', 'Did the vendor make an “overall” positive impression on you?'],
+    ['rel_satisfied', 'Are you satisfied with your relationship with the vendor?'],
+    ['rel_trust', 'Did the negotiation make you trust the vendor?']
+  ];
+  const LEN_SCALE = ['1 = Much shorter than I expected', '2', '3', '4 = About what I expected', '5', '6', '7 = Much longer than I expected'];
+  const LEN_ITEMS = [['len_vs_expectation', 'Compared to what you expected, how long was this negotiation in terms of the number of offers exchanged?']];
+
+  const params = Object.fromEntries(new URLSearchParams(location.search));
+  // CloudResearch Connect adds ?participantId=...&assignmentId=...&projectId=... to the link.
+  const urlId = String(params.participantId || params.PROLIFIC_PID || params.workerId || '').trim();
+  const t = { start: Date.now() };
+  const answers = {};
+
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const who = s => s === 'you' ? 'Procurement manager (YOU)' : 'Vendor';
+  const lineHtml = (l, fade) => '<div class="msg ' + l[0] + (fade ? ' fade' : '') + '"><span class="who">' + who(l[0]) + '</span><div class="bub">' + esc(l[1]) + '</div></div>';
+  const typingHtml = side => '<div class="msg ' + side + ' fade" id="typing"><span class="who">' + who(side) + '</span><div class="bub typing" aria-label="typing"><i></i><i></i><i></i></div></div>';
+
+  document.getElementById('contact').textContent = CONTACT_EMAIL || '[contact email]';
+  // The transcript is shown again above every question page.
+  const copy = LINES.map(l => lineHtml(l, false)).join('');
+  document.querySelectorAll('.static-copy').forEach(el => { el.innerHTML = copy; });
+
+  if (PREVIEW) {
+    const bar = document.createElement('div');
+    bar.className = 'preview-bar';
+    bar.innerHTML = '<strong>Preview, nothing is saved.</strong> Everyone sees the 8-offer transcript.';
+    document.body.prepend(bar);
+  }
+
+  // Rating blocks
+  const blockHtml = (items, scale) =>
+    '<div class="block"><p class="remind">Remember, you are the Procurement Manager.</p>' +
+    '<p>Based on what you read, please select the response that most accurately reflects your opinion:</p>' +
+    '<p class="legend">' + scale.filter(s => s.includes('=')).join(' · ') + '</p>' +
+    '<table class="scale"><thead><tr><th class="item"></th>' + scale.map(s => '<th>' + s + '</th>').join('') + '</tr></thead><tbody>' +
+    items.map(([id, text]) => '<tr data-q="' + id + '"><td class="item">' + esc(text) + '</td>' +
+      scale.map((s, i) => '<td class="opt" data-l="' + (i + 1) + '"><input type="radio" name="' + id + '" value="' + (i + 1) + '" aria-label="' + esc(text) + ': ' + s + '"></td>').join('') +
+      '</tr>').join('') +
+    '</tbody></table></div>';
+  document.getElementById('qblocks').innerHTML = blockHtml(SAT_ITEMS, SCALE);
+  document.getElementById('lblock').innerHTML = blockHtml(LEN_ITEMS, LEN_SCALE);
+
+  // Clear a row's "unanswered" highlight as soon as it is answered.
+  document.addEventListener('change', e => {
+    const tr = e.target.closest && e.target.closest('tr.missing');
+    if (tr) tr.classList.remove('missing');
+  });
+
+  // Reads every rating row in a container; returns how many are unanswered.
+  function collect(containerId) {
+    let missing = 0;
+    document.querySelectorAll('#' + containerId + ' tr[data-q]').forEach(tr => {
+      const c = tr.querySelector('input:checked');
+      tr.classList.toggle('missing', !c);
+      if (c) answers[tr.dataset.q] = Number(c.value); else missing++;
+    });
+    return missing;
+  }
+
+  function show(id) {
+    document.querySelectorAll('.page').forEach(p => p.classList.toggle('on', p.id === id));
+    window.scrollTo(0, 0);
+    if (id === 'p-transcript') playTranscript();
+    if (id === 'p-questions') t.questions = Date.now();
+    if (id === 'p-expect') t.expect = Date.now();
+  }
+
+  function playTranscript() {
+    t.transcript = Date.now();
+    const live = document.getElementById('live');
+    live.innerHTML = '';
+    let i = 0;
+    // Each message appears LINE_MS after the previous one; "typing" dots fill the gap.
+    (function step() {
+      const ty = document.getElementById('typing');
+      if (ty) ty.remove();
+      live.insertAdjacentHTML('beforeend', lineHtml(LINES[i], true));
+      live.lastElementChild.scrollIntoView({ behavior: 'smooth', block: 'end' });
+      i++;
+      if (i < LINES.length) {
+        setTimeout(() => live.insertAdjacentHTML('beforeend', typingHtml(LINES[i][0])), Math.min(700, LINE_MS / 3));
+        setTimeout(step, LINE_MS);
+      } else {
+        setTimeout(() => { document.getElementById('t-next').hidden = false; }, LINE_MS);
+      }
+    })();
+  }
+
+  document.querySelectorAll('button[data-go]').forEach(b => b.addEventListener('click', () => {
+    if (b.dataset.go === 'p-recall') t.transcriptEnd = Date.now();
+    if (b.dataset.go === 'p-overview') answers.consent = 'agreed';
+    show(b.dataset.go);
+  }));
+
+  // Comprehension check on the scenario page: the price range (recorded; everyone continues)
+  document.getElementById('s-next').addEventListener('click', () => {
+    const c = document.querySelector('input[name=comp_range]:checked');
+    document.getElementById('s-err').classList.toggle('on', !c);
+    if (!c) return;
+    answers.comp_range = c.value;
+    answers.comp_correct = c.value === '700-850' ? 1 : 0;
+    show('p-expect');
+  });
+
+  // Expected number of offers: a whole number from 1 to 100
+  document.getElementById('e-next').addEventListener('click', () => {
+    const raw = document.getElementById('exp-offers').value.trim();
+    const n = Number(raw);
+    const ok = raw !== '' && Number.isInteger(n) && n >= 1 && n <= 100;
+    document.getElementById('e-err').classList.toggle('on', !ok);
+    if (!ok) { document.getElementById('exp-offers').focus(); return; }
+    answers.exp_offers = n;
+    t.expectEnd = Date.now();
+    show('p-transcript');
+  });
+
+  // Number of offers exchanged: own page right after the transcript (whole number, 1 to 100)
+  document.getElementById('r-next').addEventListener('click', () => {
+    const raw = document.getElementById('recall-offers').value.trim();
+    const n = Number(raw);
+    const ok = raw !== '' && Number.isInteger(n) && n >= 1 && n <= 100;
+    document.getElementById('r-err').classList.toggle('on', !ok);
+    if (!ok) { document.getElementById('recall-offers').focus(); return; }
+    answers.recall_offers = n;
+    show('p-questions');
+  });
+
+  document.getElementById('q-next').addEventListener('click', () => {
+    const missing = collect('qblocks');
+    document.getElementById('q-err').classList.toggle('on', missing > 0);
+    if (missing) return;
+    t.questionsEnd = Date.now();
+    show('p-length');
+  });
+
+  document.getElementById('l-next').addEventListener('click', () => {
+    const missing = collect('lblock');
+    document.getElementById('l-err').classList.toggle('on', missing > 0);
+    if (missing) return;
+    show('p-exit');
+  });
+
+  document.getElementById('submit').addEventListener('click', () => {
+    const btn = document.getElementById('submit');
+    const err = document.getElementById('x-err');
+    const g = document.querySelector('input[name=gender]:checked');
+    if (!document.getElementById('cid').value.trim()) {   // Connect ID is required
+      err.textContent = 'Please enter your Connect ID.';
+      err.classList.add('on');
+      document.getElementById('cid').focus();
+      return;
+    }
+    const payload = Object.assign({}, answers, {
+      participant_id: document.getElementById('cid').value.trim(),   // typed on the exit page
+      url_participant_id: urlId,                                      // from the Connect link, to cross-check
+      assignment_id: params.assignmentId || '',
+      project_id: params.projectId || '',
+      number: OFFERS_EXCHANGED,
+      study: STUDY,
+      gender: g ? g.value : '',
+      age: document.getElementById('age').value,
+      comments: document.getElementById('comments').value,
+      sec_expect: Math.round(((t.expectEnd || 0) - (t.expect || 0)) / 1000),
+      sec_transcript: Math.round(((t.transcriptEnd || 0) - (t.transcript || 0)) / 1000),
+      sec_questions: Math.round(((t.questionsEnd || 0) - (t.questions || 0)) / 1000),
+      sec_total: Math.round((Date.now() - t.start) / 1000),
+      started_at: new Date(t.start).toISOString(),
+      user_agent: navigator.userAgent,
+      url_params: JSON.stringify(params)
+    });
+    btn.disabled = true; btn.textContent = 'SAVING…'; err.classList.remove('on');
+    const fail = () => {
+      btn.disabled = false; btn.textContent = 'SUBMIT';
+      err.textContent = 'Your response could not be saved. Please check your connection and press Submit again.';
+      err.classList.add('on');
+    };
+    if (PREVIEW) {   // preview: show the end page, save nothing, no redirect
+      document.getElementById('p-done').querySelector('p').textContent = 'Preview finished. Nothing was saved.';
+      show('p-done');
+      return;
+    }
+    // Sent as text/plain so the browser makes a simple request with no Google sign-in involved.
+    fetch(SCRIPT_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) })
+      .then(r => r.json())
+      .then(d => {
+        if (!d || !d.ok) throw new Error((d && d.error) || 'save failed');
+        if (/^https:\/\//.test(COMPLETION_URL)) {
+          const a = document.getElementById('done-a');
+          a.href = COMPLETION_URL;
+          a.hidden = false;
+          document.getElementById('done-link').hidden = false;
+          setTimeout(() => { location.href = COMPLETION_URL; }, 3000);  // automatic return to Connect
+        }
+        show('p-done');
+      })
+      .catch(fail);
+  });
+}
+</script>
+</body>
+</html>
