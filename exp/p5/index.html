@@ -88,7 +88,7 @@ window.STUDY_ENDPOINT = "https://script.google.com/macros/s/AKfycbzV4sDHpk0YJpqH
 
 // Study and version names, saved in every row; this version's data go to a Sheet tab named "pilot2".
 window.STUDY_ID = "silencebyexpectation";
-window.STUDY_VERSION = "pilot6";
+window.STUDY_VERSION = "pilot5";
 // Silence note in the deliberation condition: "action" adds "while carefully looking at the details of the mask"; "neutral" matches the conflict note.
 window.DELIB_CUE = "action";
 
@@ -168,6 +168,43 @@ window.PAGE_SETTINGS = {
     cue: params.get("cue") || window.DELIB_CUE || "action",
     spd: 1
   };
+
+  // ---------- balanced assignment ----------
+  // Live participants get their cell from the Apps Script (the least-filled cell, counting completed responses
+  // and unfinished starts from the last 30 minutes). The random cell above is the fallback if the script does not
+  // answer before the background page appears. Debug runs and links that force a condition skip the script.
+  var CELLS = ["conflict|silence", "conflict|control", "deliberation|silence", "deliberation|control"];
+  var ASSIGN = { locked: false };
+  function applyCell(ctx, resp) {
+    S.ctx = ctx; S.resp = resp;
+    D.condition_meaning = ctx; D.condition_response = resp;
+    D.condition_cue = ctx === "deliberation" ? S.cue : "";
+    D.offer = SC[ctx].offer;
+  }
+  function requestAssignment() {
+    var forced = params.get("meaning") || params.get("resp");
+    if (forced) { D.assign_source = "url"; return; }
+    if (DEBUG || !HAS_ENDPOINT) { D.assign_source = "random"; return; }
+    D.assign_source = "random_fallback";                 // replaced below if the script answers in time
+    var url = ENDPOINT + "?action=assign&study=" + encodeURIComponent(window.STUDY_VERSION || "") +
+      "&sid=" + encodeURIComponent(D.session_id) + "&cells=" + encodeURIComponent(CELLS.join(",")) +
+      "&cols=" + encodeURIComponent("condition_meaning,condition_response");
+    var ctl = window.AbortController ? new AbortController() : null;
+    var to = setTimeout(function () { if (ctl) ctl.abort(); }, 10000);
+    fetch(url, ctl ? { signal: ctl.signal } : {})
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        clearTimeout(to);
+        if (ASSIGN.locked) return;                         // too late: the participant has already seen the background
+        var c = String(j.cell || "").split("|");
+        if (SC[c[0]] && (c[1] === "silence" || c[1] === "control")) {
+          applyCell(c[0], c[1]);
+          D.assign_source = "server";
+          D.assign_counts = JSON.stringify(j.counts || {});
+        }
+      })
+      .catch(function () { clearTimeout(to); });
+  }
 
   // ---------- data record ----------
   var D = {};
@@ -294,6 +331,7 @@ window.PAGE_SETTINGS = {
       return "<h2>Instructions</h2><p>In this study, you are going to read about a hypothetical negotiation scenario and then answer some questions about it.</p>" +
         "<p>Please proceed to the next page if you are ready to start the study.</p>"; } },
     { name: "background", render: function () {
+      ASSIGN.locked = true;                                // the condition is fixed from here on
       return "<h2>Background</h2>" + sc().background.map(function (t) { return t === "RANGE" ? rangeBox() : "<p>" + t + "</p>"; }).join(""); } },
     { name: "transcript", lock: true, render: function () {
       return "<h2>" + sc().liveTitle + '</h2><div class="call live"><div class="callhead">' + sc().liveHead + "</div>" +
@@ -481,7 +519,7 @@ window.PAGE_SETTINGS = {
   }
 
   // ---------- debug strip ----------
-  function restart() { page = 0; resetData(); show(); }
+  function restart() { page = 0; resetData(); D.assign_source = "debug"; show(); }
 
   // ---------- start: settings come from this page ----------
   function applySettings() {
@@ -498,6 +536,7 @@ window.PAGE_SETTINGS = {
       });
     }
     resetData();
+    requestAssignment();
     show();
   }
   SETTINGS_SOURCE = "page";
